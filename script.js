@@ -262,14 +262,61 @@ function setFlipped(flipped) {
   $('#flip').setAttribute('aria-pressed',String(flipped));
   $('#flipLabel').textContent=flipped?'Show Card Front':'View Contact Details';
 }
+// vCard 3.0 requires a structured N field in addition to the full FN display name.
+// Keep honorifics and parenthetical nicknames out of the given/family name fields.
+function parseVCardName(displayName) {
+  const full = String(displayName || '').trim().replace(/\s+/g, ' ');
+  const nicknames = [...full.matchAll(/\(([^()]*)\)/g)].map(match => match[1].trim()).filter(Boolean);
+  let name = full.replace(/\s*\([^()]*\)/g, '').trim();
+  const prefixes = [];
+  const honorific = /^(Rabbi|Rab\.?|Dr\.?|Mr\.?|Mrs\.?|Ms\.?|Rev\.?)\s+/i;
+  let match;
+  while ((match = name.match(honorific))) {
+    prefixes.push(match[1]);
+    name = name.slice(match[0].length);
+  }
+  const words = name.split(/\s+/).filter(Boolean);
+  const family = words.length > 1 ? words.pop() : '';
+  const given = words.shift() || '';
+  return { family, given, additional: words.join(' '), prefix: prefixes.join(' '), nickname: nicknames.join(', ') };
+}
+
+// RFC 2426 folds content lines after at most 75 *UTF-8 octets*, not 75 JS characters.
+// Do not split a Unicode code point while folding a long field or a photo.
+function foldVCardLine(line) {
+  let result = '', octets = 0;
+  for (const char of line) {
+    const cp = char.codePointAt(0);
+    const length = cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4;
+    if (octets + length > 75) {
+      result += '\r\n ';
+      octets = 1; // continuation whitespace also counts as an octet
+    }
+    result += char;
+    octets += length;
+  }
+  return result;
+}
 function makeVCard(person, photoBase64) {
-  const escape = value => String(value||'').replace(/\\/g,'\\\\').replace(/,/g,'\\,').replace(/;/g,'\\;').replace(/\n/g,'\\n');
-  const lines=['BEGIN:VCARD','VERSION:3.0',`FN:${escape(person.name)}`,
-    `ORG:Pantry Packers`,`TITLE:${escape(person.title)}`,
-    `EMAIL;TYPE=WORK:${escape(person.email)}`,
-    ...person.phones.map(p=>`TEL;TYPE=WORK:${dial(p.number)}`),
-    `URL:${escape(person.qrUrl)}`, ...(photoBase64 ? [`PHOTO;ENCODING=b;TYPE=JPEG:${photoBase64}`] : []), 'END:VCARD'];
-  return lines.map(line => line.length <= 74 ? line : line.match(/.{1,74}/g).join('\r\n ')).join('\r\n')+'\r\n';
+  const escape = value => String(value ?? '')
+    .replace(/\\/g, '\\\\').replace(/\r\n?|\n/g, '\\n')
+    .replace(/,/g, '\\,').replace(/;/g, '\\;');
+  const name = parseVCardName(person.name);
+  const lines = [
+    'BEGIN:VCARD',
+    'VERSION:3.0',
+    'N:' + [name.family, name.given, name.additional, name.prefix, ''].map(escape).join(';'),
+    'FN:' + escape(person.name),
+    ...(name.nickname ? ['NICKNAME:' + escape(name.nickname)] : []),
+    'ORG:Pantry Packers',
+    'TITLE:' + escape(person.title),
+    'EMAIL;TYPE=WORK:' + escape(person.email),
+    ...(person.phones || []).map(p => 'TEL;TYPE=WORK:' + dial(p.number)),
+    'URL:' + escape(person.qrUrl),
+    ...(photoBase64 ? ['PHOTO;ENCODING=b;TYPE=JPEG:' + photoBase64] : []),
+    'END:VCARD'
+  ];
+  return lines.map(foldVCardLine).join('\r\n') + '\r\n';
 }
 $('#flip').addEventListener('click',()=>setFlipped(!card.classList.contains('flipped')));
 card.addEventListener('click',event=>{if(!event.target.closest('a')) setFlipped(!card.classList.contains('flipped'));});
