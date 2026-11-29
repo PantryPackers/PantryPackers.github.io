@@ -242,44 +242,19 @@
   if (adminPage) {
     const form = $('login-form');
     const email = $('admin-email');
-    const code = $('admin-code');
     const submit = form.querySelector('button[type="submit"]');
-    const restart = $('restart-login');
-    function showCodeStep(active) {
-      email.readOnly = active;
-      code.disabled = !active;
-      code.required = active;
-      $('code-step').hidden = !active;
-      restart.hidden = !active;
-      submit.textContent = active ? 'Sign in' : 'Send sign-in code';
-      code.value = '';
-      (active ? code : email).focus();
-    }
-    restart.addEventListener('click', () => {
-      showCodeStep(false);
-      $('login-message').textContent = '';
-    });
     form.addEventListener('submit', async event => {
       event.preventDefault();
       if (submit.disabled) return;
-      submit.disabled = restart.disabled = true;
+      submit.disabled = true;
       const address = email.value.trim().toLowerCase();
-      const requesting = code.disabled;
-      email.readOnly = true;
       try {
-        if (requesting) {
-          await api.sendAdminCode(address);
-          showCodeStep(true);
-          $('login-message').textContent = 'Check your inbox for your sign-in code.';
-        } else {
-          await api.verifyAdminCode(address, code.value.trim());
-          location.reload();
-        }
+        await api.sendAdminLink(address);
+        $('login-message').textContent = 'Check your inbox and open the sign-in link to return to Card Studio.';
       } catch (error) {
-        if (requesting) email.readOnly = false;
         $('login-message').textContent = error.message;
       } finally {
-        submit.disabled = restart.disabled = false;
+        submit.disabled = false;
       }
     });
   } else $('login-form').addEventListener('submit',async event=>{

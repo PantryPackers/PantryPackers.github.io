@@ -63,14 +63,11 @@
     });
     toError(error);
   }
-  async function sendAdminCode(email) {
+  async function sendAdminLink(email) {
     const db = await client();
-    const {error} = await db.auth.signInWithOtp({email});
-    toError(error);
-  }
-  async function verifyAdminCode(email, token) {
-    const db = await client();
-    const {error} = await db.auth.verifyOtp({email, token, type:'email'});
+    const path = location.pathname.replace(/\/index\.html$/, '/');
+    const emailRedirectTo = new URL(path, location.origin).href;
+    const {error} = await db.auth.signInWithOtp({email, options:{emailRedirectTo}});
     toError(error);
   }
   async function signOut() {
@@ -189,5 +186,5 @@
     const {error}=await db.storage.from('contact-photos').remove([path]);
     toError(error);
   }
-  window.PPBackend={isDemo,client,session,isAdmin,sendAdminCode,verifyAdminCode,signInWithGoogle,signOut,listCards,getPublicCard,saveCard,addCard,setPublished,getEditorEmail,setEditorEmail,photoUrl,preparePhoto,uploadPreparedPhoto,deletePhoto};
+  window.PPBackend={isDemo,client,session,isAdmin,sendAdminLink,signInWithGoogle,signOut,listCards,getPublicCard,saveCard,addCard,setPublished,getEditorEmail,setEditorEmail,photoUrl,preparePhoto,uploadPreparedPhoto,deletePhoto};
 })();

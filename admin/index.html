@@ -37,16 +37,11 @@
     <div class="empty-state" id="empty-state" hidden><h2>No cards assigned</h2><p>Your administrator needs to add your sign-in email to a card.</p></div>
   </main>
 </div>
-<div class="gate" id="login-gate" hidden><div class="login-card"><div class="brand-symbol large">P</div><p class="eyebrow">PANTRY PACKERS</p><h1 id="gate-title">Sign in to Card Studio</h1><p>Sign in with your administrator email address.</p>
+<div class="gate" id="login-gate" hidden><div class="login-card"><div class="brand-symbol large">P</div><p class="eyebrow">PANTRY PACKERS</p><h1 id="gate-title">Sign in to Card Studio</h1><p>Enter your administrator email to receive a one-time sign-in link.</p>
 <form id="login-form">
   <label for="admin-email">Email address</label>
   <input id="admin-email" type="email" autocomplete="email" required>
-  <div id="code-step" hidden>
-    <label for="admin-code">Code from your email</label>
-    <input id="admin-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]+" disabled>
-  </div>
-  <button class="primary-button" type="submit">Send sign-in code</button>
-  <button class="secondary-button" id="restart-login" type="button" hidden>Start again</button>
+  <button class="primary-button" type="submit">Email me a sign-in link</button>
 </form><p id="login-message" aria-live="polite"></p></div></div>
 <dialog id="add-dialog"><form id="add-form" method="dialog"><div class="dialog-header"><h2>Add employee</h2><button type="button" id="close-dialog" class="icon-button" aria-label="Close">×</button></div><p>The new card is created as an unpublished draft.</p><label>Full name<input name="display_name" required maxlength="120" placeholder="Jane Smith"></label><label>Sign-in email<input type="email" name="login_email" required placeholder="jane@pantrypackers.org"></label><label>Public email<input type="email" name="public_email" placeholder="jane@pantrypackers.org"></label><label>Job title<input name="job_title" maxlength="160"></label><label>Card URL slug<input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="jane-smith"></label><div class="dialog-actions"><button type="button" id="cancel-dialog" class="secondary-button">Cancel</button><button type="submit" class="primary-button">Create card</button></div><p id="add-message" aria-live="polite"></p></form></dialog>
 <script src="/config.js"></script><script src="app/backend.js"></script><script src="app/dashboard.js"></script>
