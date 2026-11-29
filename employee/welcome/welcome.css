@@ -58,4 +58,4 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #25
 /* The original card is rendered inside an iframe; its own canonical CSS controls its artwork. */
 #card-host{overflow:visible}
 #card-host iframe{display:block;width:calc(100% + 80px);max-width:none;height:490px;margin:0 0 0 -40px;border:0;background:transparent;overflow:hidden}
-@media(max-width:470px){#card-host iframe{height:440px}}
+@media(max-width:470px){#card-host iframe{width:calc(100% + 24px);margin-left:-12px;height:440px}}
