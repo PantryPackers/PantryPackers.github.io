@@ -266,7 +266,7 @@
 
 /* Canonical business card, embedded inside an employee Welcome page. */
 html.wallet-welcome-embed,html.wallet-welcome-embed body{min-height:0;height:auto}
-html.wallet-welcome-embed body{padding:6px 4px 2px;background:transparent}
+html.wallet-welcome-embed body{padding:42px 40px 34px;background:transparent}
 html.wallet-welcome-embed .wallet-screen{min-height:0;width:min(100%,480px)}
 html.wallet-welcome-embed .wallet-content{flex:none;padding:0;justify-content:flex-start}
 html.wallet-welcome-embed .action-panel,html.wallet-welcome-embed .interaction-hint,html.wallet-welcome-embed footer{display:none!important}
