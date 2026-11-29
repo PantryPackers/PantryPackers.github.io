@@ -4,6 +4,8 @@ on:
     paths:
       - 'employee/welcome/**'
       - 'script.js'
+      - 'card-shell.js'
+      - '*/index.html'
       - 'styles.css'
       - '.github/workflows/welcome-card-qa.yml'
       - '.github/tests/welcome-card-qa.cjs'
