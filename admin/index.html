@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0; style-src 'self' 'unsafe-inline'; frame-src 'self'; img-src 'self' blob: data: https://rhlcoaumodozprsbjmlb.supabase.co; connect-src 'self' https://rhlcoaumodozprsbjmlb.supabase.co">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f5f8">
+<title>Card Manager | Pantry Packers</title>
+<link rel="stylesheet" href="app/dashboard.css">
+</head>
+<body data-mode="admin">
+<div class="workspace" id="workspace" hidden>
+  <aside class="sidebar">
+    <div class="brand"><div class="brand-symbol">P</div><div><b>Pantry Packers</b><span>Card Studio</span></div></div>
+    <div class="sidebar-heading"><span>EMPLOYEES</span><span id="employee-count">0</span></div>
+    <label class="searchbox"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input id="search" placeholder="Search employees" aria-label="Search employees"></label>
+    <div class="employee-list" id="employee-list" aria-label="Employee cards"></div>
+    <button type="button" id="add-employee" class="add-button">+ Add employee</button>
+    <div class="sidebar-footer"><span id="signed-in-as">Admin workspace</span><button type="button" id="signout">Sign out</button></div>
+  </aside>
+  <main class="main">
+    <div class="demo-banner" id="demo-banner" hidden><b>LOCAL PREVIEW</b> — Changes are saved only in this browser. No accounts or live site are connected.</div>
+    <div class="main-header"><div><div class="eyebrow" id="page-eyebrow">ADMIN DASHBOARD</div><h1 id="page-title">Employee cards</h1><p id="page-subtitle">Edit details and preview the card before saving.</p></div><div class="header-actions"><span class="status-pill" id="status-pill">Draft</span><button type="button" class="secondary-button" id="employee-signout" hidden>Sign out</button></div></div>
+    <div class="editor-grid" id="editor-grid">
+      <section class="panel edit-panel" aria-label="Edit card details">
+        <div class="panel-head"><h2>Card details</h2><span>Changes appear in the preview</span></div>
+        <div class="photo-line"><span class="person-avatar" id="photo-avatar">PP</span><div class="photo-copy"><strong>Contact photo</strong><small>Shown in the saved contact on supported devices. Remove it anytime to use blue initials instead.</small><div class="photo-actions"><label class="secondary-button upload-label" id="upload-photo-label" for="contact-photo">Upload photo</label><button class="secondary-button remove-photo-button" id="remove-photo" type="button" hidden>Remove photo</button></div><input id="contact-photo" type="file" accept="image/png,image/jpeg,image/webp" hidden></div></div>
+        <form id="edit-form" novalidate>
+          <div class="field"><label for="display-name">Full name</label><input id="display-name" maxlength="120" required autocomplete="name"></div>
+          <div class="field"><label for="job-title">Job title</label><input id="job-title" maxlength="160" autocomplete="organization-title"></div>
+          <div class="field"><label for="public-email">Public email</label><input id="public-email" type="email" maxlength="160" autocomplete="email"></div>
+          <div class="field"><label for="website">Website / QR destination</label><input id="website" type="url" maxlength="500" placeholder="https://pantrypackers.org/"></div>
+          <div class="field"><div class="row-title"><label>Phone numbers</label><button type="button" id="add-phone" class="text-button">+ Add number</button></div><div id="phone-list" class="phone-list"></div><small>Labels appear after the number, inside an orange outlined badge.</small></div>
+          <div id="editor-access-field" class="field editor-access"><label for="editor-login-email">Employee sign-in email</label><div class="inline-access"><input id="editor-login-email" type="email" placeholder="employee@pantrypackers.org"><button type="button" id="save-editor-email" class="secondary-button">Update access</button></div><small>Changing this email revokes access for the previous address.</small></div><div class="form-actions"><button class="primary-button" type="submit" id="save-changes">Save changes</button><span id="save-message" role="status" aria-live="polite"></span></div>
+        </form>
+      </section>
+      <section class="panel preview-panel" aria-label="Live card preview"><div class="panel-head"><h2>Live preview</h2><span>Front / back · Always up to date</span></div><div class="preview-canvas"><iframe id="card-preview" title="Live business card preview" src="preview.html?preview=1"></iframe></div><div class="preview-actions"><button id="view-public" class="secondary-button" type="button">Open public card</button><button id="copy-link" class="secondary-button" type="button">Copy card link</button><button id="publish-toggle" class="secondary-button" type="button">Publish card</button></div></section>
+    </div>
+    <div class="empty-state" id="empty-state" hidden><h2>No cards assigned</h2><p>Your administrator needs to add your sign-in email to a card.</p></div>
+  </main>
+</div>
+<div class="gate" id="login-gate" hidden><div class="login-card"><div class="brand-symbol large">P</div><p class="eyebrow">PANTRY PACKERS</p><h1 id="gate-title">Sign in to Card Studio</h1><p>Sign in with your administrator email address.</p>
+<form id="login-form">
+  <label for="admin-email">Email address</label>
+  <input id="admin-email" type="email" autocomplete="email" required>
+  <div id="code-step" hidden>
+    <label for="admin-code">Code from your email</label>
+    <input id="admin-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]+" disabled>
+  </div>
+  <button class="primary-button" type="submit">Send sign-in code</button>
+  <button class="secondary-button" id="restart-login" type="button" hidden>Start again</button>
+</form><p id="login-message" aria-live="polite"></p></div></div>
+<dialog id="add-dialog"><form id="add-form" method="dialog"><div class="dialog-header"><h2>Add employee</h2><button type="button" id="close-dialog" class="icon-button" aria-label="Close">×</button></div><p>The new card is created as an unpublished draft.</p><label>Full name<input name="display_name" required maxlength="120" placeholder="Jane Smith"></label><label>Sign-in email<input type="email" name="login_email" required placeholder="jane@pantrypackers.org"></label><label>Public email<input type="email" name="public_email" placeholder="jane@pantrypackers.org"></label><label>Job title<input name="job_title" maxlength="160"></label><label>Card URL slug<input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="jane-smith"></label><div class="dialog-actions"><button type="button" id="cancel-dialog" class="secondary-button">Cancel</button><button type="submit" class="primary-button">Create card</button></div><p id="add-message" aria-live="polite"></p></form></dialog>
+<script src="/config.js"></script><script src="app/backend.js"></script><script src="app/dashboard.js"></script>
+</body></html>
