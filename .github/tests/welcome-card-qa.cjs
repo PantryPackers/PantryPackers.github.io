@@ -71,8 +71,11 @@ const employees = ['avi-maurer','aviva-wallick','daniel-sherman','leah-groner','
       assert.equal(copied,'http://127.0.0.1:8000/michul-halperin/','Copy card link copies the expected destination');
       await page.screenshot({path:'welcome-'+width+'-front.png',fullPage:true});
     }
+    const frontPixels=slug==='michul-halperin'?await card.screenshot():null;
     await card.click();
     assert((await card.getAttribute('class')).includes('flipped'),'Card flips correctly');
+    await page.waitForTimeout(850); // The canonical 680ms flip animation must complete before visual QA.
+    if(frontPixels){const backPixels=await card.screenshot();assert(!frontPixels.equals(backPixels),'Front and back must look different after the flip');}
     if(slug==='michul-halperin'){
       await page.screenshot({path:'welcome-'+width+'-back.png',fullPage:true});
       await page.locator('.faq-item').nth(1).locator('summary').click();
