@@ -3,7 +3,7 @@
 ## Single source of truth
 
 - **Employee records:** `public.cards` in Supabase, filtered to `published=true`, read with the browser-safe publishable key and published-record RLS. Do not hardcode contact information into HTML.
-- **Card appearance:** `<slug>/index.html` uses the shared `styles.css`, shared `script.js`, and `assets/` artwork. The eight card HTML files only specify `data-employee`.
+- **Card appearance:** `card-shell.js` is the one and only card HTML component, shared by all eight `<slug>/index.html` entrypoints (each specifying only `data-employee`). Card appearance and behavior are shared through `styles.css`, `script.js` and approved `assets/` artwork.
 - **Card behavior:** `script.js` controls flip, contacts, QR destination, Save Contact and quick actions. All changes to the card's visual presentation and behavior belong here or in `styles.css`, not in a Welcome page.
 - **Welcome pages:** `employee/welcome/<slug>/index.html` use one `employee/welcome/welcome.css` and one `employee/welcome/welcome-canonical.js`, retaining the originally approved header, help, FAQ, original employee QR files, and sharing actions.
 
