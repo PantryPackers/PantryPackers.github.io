@@ -54,3 +54,8 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #25
 @media(max-width:480px){.page{padding:18px 12px 8px}.header{gap:8px;padding:5px 0 15px}.employee{font-size:18px}.role{font-size:12px;margin:3px 0 3px}.header h1{font-size:clamp(24px,6.8vw,31px)}.brand{width:124px;margin:0 -8px 0 0;max-height:62px}.welcome-intro{font-size:13px;margin:18px 9px 7px;text-align:left}.card-panel{margin-top:14px}#card-host{min-height:0}.tiles{grid-template-columns:1fr;gap:9px}.action-tile{min-height:74px;padding:12px 15px;border-radius:16px}.tile-title{font-size:15px}.tile-sub{font-size:12px}.open-card{min-height:52px;font-size:16px;border-radius:14px;margin-top:10px}.faq-panel{margin:28px auto 0;padding:0 16px;border-radius:18px}.faq-item summary{font-size:15px;min-height:66px;padding:15px 1px}.answer{padding-right:4px;font-size:13px}.footer{font-size:11px}}
 @media(max-width:480px){.actions{margin-top:32px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* The original card is rendered inside an iframe; its own canonical CSS controls its artwork. */
+#card-host{overflow:visible}
+#card-host iframe{display:block;width:calc(100% + 80px);max-width:none;height:490px;margin:0 0 0 -40px;border:0;background:transparent;overflow:hidden}
+@media(max-width:470px){#card-host iframe{width:calc(100% + 24px);margin-left:-12px;height:440px}}

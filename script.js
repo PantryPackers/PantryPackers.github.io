@@ -3,6 +3,9 @@ let people = [];
 const $ = (selector) => document.querySelector(selector);
 const card = $('#card');
 const params = new URLSearchParams(window.location.search);
+// Embedded Welcome pages use this exact canonical card and its flip control.
+const welcomeEmbed = params.get('view') === 'welcome';
+if (welcomeEmbed) document.documentElement.classList.add('wallet-welcome-embed');
 const previewMode = false;
 let current = null;
 let vcardUrl = null;
