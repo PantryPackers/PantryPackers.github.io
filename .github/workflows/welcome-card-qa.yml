@@ -9,6 +9,7 @@ on:
       - 'styles.css'
       - '.github/workflows/welcome-card-qa.yml'
       - '.github/tests/welcome-card-qa.cjs'
+      - '.github/tests/vcard-qa.cjs'
   workflow_dispatch:
 jobs:
   card-qa:
@@ -23,6 +24,8 @@ jobs:
         run: |
           npm install --no-save playwright@1.56.1
           npx playwright install --with-deps chromium
+      - name: Validate generated vCard content
+        run: node .github/tests/vcard-qa.cjs
       - name: Start local test server
         run: python3 -m http.server 8000 --bind 127.0.0.1 > /tmp/welcome-http.log 2>&1 &
       - name: Test desktop and mobile Welcome card embeds
