@@ -183,11 +183,26 @@ function render(id, preserveFlip = false) {
   $('#save').href=vcardUrl;
   $('#save').download=`${current.id}.vcf`;
   if (!preserveFlip) setFlipped(false);
-  requestAnimationFrame(fitBackContent);
+  requestAnimationFrame(() => { fitSlogan(); fitBackContent(); });
 }
 // Preserve the reference layout while keeping every text box inside its zone.
 // The contact section is fixed to the bottom; any extra rows grow *upward*.
 // Typography shrinks only if actual rendered content would overflow / collide.
+// Keep the lower line a little narrower than the slogan's upper line.
+function fitSlogan() {
+  const top = document.getElementById('blessing-top');
+  const bottom = document.getElementById('blessing-bottom');
+  if (!top || !bottom) return;
+  bottom.style.fontSize = '';
+  const a = top.getBoundingClientRect().width * .95;
+  const b = bottom.getBoundingClientRect().width;
+  if (!a || !b) return;
+  let size = parseFloat(getComputedStyle(bottom).fontSize) * a / b;
+  if (!Number.isFinite(size)) return;
+  bottom.style.fontSize = size.toFixed(2) + 'px';
+  const measured = bottom.getBoundingClientRect().width;
+  if (measured > 0) bottom.style.fontSize = (size * a / measured).toFixed(2) + 'px';
+}
 function fitBackContent() {
   const face = $('.back');
   const column = $('#left-column');
@@ -197,7 +212,7 @@ function fitBackContent() {
   const name = $('#name');
   const job = $('#job');
   const blessing = $('.blessing');
-  const scalable = [name, job, ...contacts.querySelectorAll('.contact'), blessing];
+  const scalable = [name, job, ...contacts.querySelectorAll('.contact')];
   scalable.forEach(el => { el.style.fontSize = ''; });
   const bases = scalable.map(el => parseFloat(getComputedStyle(el).fontSize));
   const rect = el => el.getBoundingClientRect();
@@ -236,8 +251,8 @@ function reportFit() {
     window.parent.postMessage({type:'PP_CARD_FIT',cardId:current?.id,fit:$('.back').dataset.fit},targetOrigin);
   }
 }
-window.addEventListener('resize', () => requestAnimationFrame(() => { fitBackContent(); updateActionPanelWidth(); }));
-if (document.fonts) document.fonts.ready.then(() => requestAnimationFrame(() => { fitBackContent(); updateActionPanelWidth(); }));
+window.addEventListener('resize', () => requestAnimationFrame(() => { fitSlogan(); fitBackContent(); updateActionPanelWidth(); }));
+if (document.fonts) document.fonts.ready.then(() => requestAnimationFrame(() => { fitSlogan(); fitBackContent(); updateActionPanelWidth(); }));
 function setFlipped(flipped) {
   card.classList.toggle('flipped', flipped);
   card.setAttribute('aria-pressed', String(flipped));
