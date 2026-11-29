@@ -56,5 +56,6 @@ button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #25
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
 /* The original card is rendered inside an iframe; its own canonical CSS controls its artwork. */
-#card-host iframe{display:block;width:100%;max-width:480px;height:410px;margin:0 auto;border:0;background:transparent;overflow:hidden}
-@media(max-width:470px){#card-host iframe{height:365px}}
+#card-host{overflow:visible}
+#card-host iframe{display:block;width:calc(100% + 80px);max-width:none;height:490px;margin:0 0 0 -40px;border:0;background:transparent;overflow:hidden}
+@media(max-width:470px){#card-host iframe{height:440px}}
