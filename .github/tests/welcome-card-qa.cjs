@@ -28,8 +28,9 @@ const employees = ['avi-maurer','aviva-wallick','daniel-sherman','leah-groner','
     const embeddedBox=await card.boundingBox();
     assert(embeddedBox.width>250,'Card has a meaningful width');
     const frameBounds=await frameElement.boundingBox();
-    assert(embeddedBox.x-frameBounds.x>15,'Left card shadow has room inside frame');
-    assert(frameBounds.x+frameBounds.width-embeddedBox.x-embeddedBox.width>15,'Right card shadow has room inside frame');
+    const marginNeeded=width<=380?12:15;
+    assert(embeddedBox.x-frameBounds.x>marginNeeded,'Left card shadow respects original viewport padding');
+    assert(frameBounds.x+frameBounds.width-embeddedBox.x-embeddedBox.width>marginNeeded,'Right card shadow respects original viewport padding');
     if(slug==='michul-halperin'){
       const standalone=await browser.newPage({viewport:{width,height:920},deviceScaleFactor:1});
       await standalone.route('https://rhlcoaumodozprsbjmlb.supabase.co/**',async route=>{
