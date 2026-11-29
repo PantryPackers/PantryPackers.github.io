@@ -76,6 +76,7 @@ const employees = ['avi-maurer','aviva-wallick','daniel-sherman','leah-groner','
     if(slug==='michul-halperin'){
       await page.screenshot({path:'welcome-'+width+'-back.png',fullPage:true});
       await page.locator('.faq-item').nth(1).locator('summary').click();
+      await page.waitForFunction(()=>document.querySelector('.faq-item')?.open===false,{timeout:5000});
       assert.equal(await page.locator('.faq-item').first().evaluate(el=>el.open),false,'Opening another FAQ closes the first');
     }
    }
