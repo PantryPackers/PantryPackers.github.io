@@ -24,9 +24,36 @@ const employees = ['avi-maurer','aviva-wallick','daniel-sherman','leah-groner','
     assert.equal(await frame.locator('.action-panel').isVisible(),false,'No full wallet action interface');
     assert.equal(await frame.locator('#flip').isVisible(),true,'Flip button visible');
     const card=frame.locator('#card');
+    await frame.evaluate(() => document.fonts.ready);
+    const embeddedBox=await card.boundingBox();
+    assert(embeddedBox.width>250,'Card has a meaningful width');
+    const frameBounds=await frameElement.boundingBox();
+    assert(embeddedBox.x-frameBounds.x>15,'Left card shadow has room inside frame');
+    assert(frameBounds.x+frameBounds.width-embeddedBox.x-embeddedBox.width>15,'Right card shadow has room inside frame');
+    if(slug==='michul-halperin'){
+      const standalone=await browser.newPage({viewport:{width,height:920},deviceScaleFactor:1});
+      await standalone.route('https://rhlcoaumodozprsbjmlb.supabase.co/**',async route=>{
+        await route.fulfill({status:200,headers:{'access-control-allow-origin':'*','content-type':'application/json'},body:JSON.stringify([{
+          slug:'michul-halperin', display_name:'QA Employee',job_title:'QA Position',public_email:'qa@example.test',
+          phones:[{number:'0123456789'}],website:'https://pantrypackers.org/',published:true,photo_path:null
+        }])});
+      });
+      await standalone.goto('http://127.0.0.1:8000/michul-halperin/',{waitUntil:'domcontentloaded'});
+      await standalone.waitForFunction(()=>document.querySelector('#name')?.textContent==='QA Employee');
+      await standalone.evaluate(()=>document.fonts.ready);
+      const originalBox=await standalone.locator('.card').boundingBox();
+      assert(Math.abs(embeddedBox.width-originalBox.width)<.6,'Original and embedded cards must have identical widths');
+      assert(Math.abs(embeddedBox.height-originalBox.height)<.6,'Original and embedded cards must have identical heights');
+      await standalone.close();
+      const downloadPromise=page.waitForEvent('download',{timeout:12000});
+      await page.locator('#download-qr').click();
+      const download=await downloadPromise;
+      assert(download.suggestedFilename().endsWith('.png'),'QR button downloads PNG');
+      assert.equal(await page.locator('#copy-link').count(),1,'Copy link available');
+      await page.screenshot({path:'welcome-'+width+'.png',fullPage:true});
+    }
     await card.click();
     assert((await card.getAttribute('class')).includes('flipped'),'Card flips correctly');
-    if(slug==='michul-halperin')await page.screenshot({path:'welcome-'+width+'.png',fullPage:true});
    }
    await page.close();
   }
