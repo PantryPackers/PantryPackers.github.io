@@ -23,7 +23,7 @@ function fitFrame(){
   if(!flip||!scene)return;
   const end=flip.getBoundingClientRect().bottom;
   const start=d.body.getBoundingClientRect().top;
-  const height=Math.ceil(end-start+14);
+  const height=Math.ceil(end-start+36);
   if(height>140&&height<900)iframe.style.height=height+'px';
  }catch(err){console.warn('Welcome card fit unavailable',err)}
 }
@@ -47,7 +47,36 @@ if(launch)launch.href=cardURL;
 const helpCard=document.querySelector('.faq-link:not(.green)');
 if(helpCard)helpCard.href=new URL('../../../michul-halperin/',document.baseURI).href;
 const qr=document.getElementById('download-qr');
-if(qr)qr.href=new URL('../assets/qr-'+slug+'.png',document.baseURI).href;
+const qrURL=new URL('../assets/qr-'+slug+'.png',document.baseURI).href;
+if(qr){
+ qr.href=qrURL;
+ qr.download='Pantry-Packers-'+slug+'-Personal-QR.png';
+ qr.addEventListener('click',async event=>{
+  event.preventDefault();
+  if(qr.dataset.loading==='1')return;
+  qr.dataset.loading='1';
+  const label=qr.querySelector('.tile-sub');
+  const previous=label?.textContent;
+  if(label)label.textContent='Preparing your PNG download…';
+  try{
+   const response=await fetch(qrURL,{cache:'no-store'});
+   if(!response.ok)throw new Error('QR image unavailable (HTTP '+response.status+')');
+   const bytes=await response.blob();
+   if(!bytes.type.startsWith('image/'))throw new Error('QR response was not an image');
+   const blobURL=URL.createObjectURL(bytes);
+   const link=document.createElement('a');
+   link.href=blobURL;link.download=qr.download;link.style.display='none';
+   document.body.append(link);link.click();link.remove();
+   setTimeout(()=>URL.revokeObjectURL(blobURL),1000);
+   if(label)label.textContent='QR download started';
+  }catch(error){
+   console.error('QR download failed',error);
+   if(label)label.textContent='Download failed — please try again';
+  }finally{
+   qr.dataset.loading='0';
+  }
+ });
+}
 const items=Array.from(document.querySelectorAll('.faq-item'));
 items.forEach((item,i)=>{item.open=i===0;item.addEventListener('toggle',()=>{if(item.open)items.forEach(other=>{if(item!==other)other.open=false})})});
 if(copyButton)copyButton.addEventListener('click',async()=>{
