@@ -42,6 +42,7 @@ const employees = ['avi-maurer','aviva-wallick','daniel-sherman','leah-groner','
       await standalone.waitForFunction(()=>document.querySelector('#name')?.textContent==='QA Employee');
       await standalone.evaluate(()=>document.fonts.ready);
       const originalBox=await standalone.locator('.card').boundingBox();
+      console.log('CARD_DIMENSIONS',{width,slug,embedded:embeddedBox,original:originalBox,frame:frameBounds});
       assert(Math.abs(embeddedBox.width-originalBox.width)<.6,'Original and embedded cards must have identical widths');
       assert(Math.abs(embeddedBox.height-originalBox.height)<.6,'Original and embedded cards must have identical heights');
       await standalone.close();
