@@ -271,4 +271,5 @@ html.wallet-welcome-embed .wallet-screen{min-height:0;width:min(100%,480px)}
 html.wallet-welcome-embed .wallet-content{flex:none;padding:0;justify-content:flex-start}
 html.wallet-welcome-embed .action-panel,html.wallet-welcome-embed .interaction-hint,html.wallet-welcome-embed footer{display:none!important}
 html.wallet-welcome-embed .flip-button{margin-top:20px}
+@media(max-width:470px){html.wallet-welcome-embed body{padding:20px 20px 26px}}
 @media(max-width:380px){html.wallet-welcome-embed .flip-button{margin-top:16px}}
