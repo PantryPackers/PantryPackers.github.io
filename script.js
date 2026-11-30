@@ -6,7 +6,8 @@ const params = new URLSearchParams(window.location.search);
 // Embedded Welcome pages use this exact canonical card and its flip control.
 const welcomeEmbed = params.get('view') === 'welcome';
 if (welcomeEmbed) document.documentElement.classList.add('wallet-welcome-embed');
-const previewMode = false;
+const previewMode = location.pathname === '/admin/preview.html'
+  && window.parent !== window && window.frameElement?.id === 'card-preview';
 let current = null;
 let vcardUrl = null;
 const knownQR = new Set(['meital-fishhaut','shlomo-lebowitz','avi-maurer','mark-roth','leah-groner','aviva-wallick','daniel-sherman','michul-halperin']);
