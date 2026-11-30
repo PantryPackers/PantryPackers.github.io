@@ -28,11 +28,25 @@
       btn.append(avatar,content,dot);btn.addEventListener('click',()=>selectCard(c.id));box.append(btn);
     });
   }
+  function formatPhone(value) {
+    const original = clean(value);
+    if (!/^\+?[\d ().-]+$/.test(original)) return original;
+    let digits = original.replace(/\D/g, '');
+    const international = original.startsWith('+') || digits.startsWith('00');
+    if (!original.startsWith('+') && digits.startsWith('00')) digits = digits.slice(2);
+    if (!international && digits.startsWith('0')) digits = '972' + digits.slice(1);
+    if (!international && /^[2-9]\d{9}$/.test(digits)) digits = '1' + digits;
+    const us = digits.match(/^1(\d{3})(\d{3})(\d{4})$/);
+    if (us) return '+1 ' + us.slice(1).join(' ');
+    const israel = digits.match(/^972([57]\d|[23489])(\d{3})(\d{4})$/);
+    if (israel) return '+972 ' + israel.slice(1).join(' ');
+    return original;
+  }
   function drawPhones(){
     const box=$('phone-list');box.replaceChildren();
     (draft.phones||[]).forEach((phone,index)=>{
       const row=create('div','phone-input-row');
-      const number=create('input');number.type='tel';number.value=phone.number||'';number.maxLength=40;number.placeholder='Phone number';number.setAttribute('aria-label','Phone '+(index+1));
+      const number=create('input');number.type='tel';number.value=formatPhone(phone.number);number.maxLength=40;number.placeholder='Phone number';number.setAttribute('aria-label','Phone '+(index+1));
       const label=create('select');label.setAttribute('aria-label','Phone type '+(index+1));
       [['','No label'],['Israel','Israel'],['Int','Int'],['Cell','Cell'],['Direct','Direct'],['WhatsApp','WhatsApp']].forEach(([value,text])=>{
         const opt=create('option','',text);opt.value=value;label.append(opt);
@@ -40,7 +54,8 @@
       // Allow existing custom labels without data loss.
       if(phone.label&&!Array.from(label.options).some(o=>o.value===phone.label)){const extra=create('option','',phone.label);extra.value=phone.label;label.append(extra);}
       label.value=phone.label||'';
-      number.addEventListener('input',()=>{draft.phones[index].number=number.value;updatePreview();});
+      number.addEventListener('input',()=>{draft.phones[index].number=formatPhone(number.value);updatePreview();});
+      number.addEventListener('blur',()=>{number.value=formatPhone(number.value);});
       label.addEventListener('change',()=>{draft.phones[index].label=label.value||undefined;draft.phones[index].type=label.value==='WhatsApp'?'whatsapp':undefined;updatePreview();});
       const remove=create('button','remove-phone','×');remove.type='button';remove.title='Remove number';remove.setAttribute('aria-label','Remove phone '+(index+1));
       remove.addEventListener('click',()=>{draft.phones.splice(index,1);drawPhones();updatePreview();});
@@ -171,7 +186,7 @@
     try {if(!/^https?:\/\//i.test(url)||!new URL(url).hostname){setMessage('Please enter a valid http(s) website URL.','error');return;}}catch(_){setMessage('Please enter a valid website URL.','error');return;}
     if(lastPreviewFit==='overflow'){setMessage('The card text does not fit. Shorten a field before saving.','error');return;}
     draft.display_name=name;draft.website=url;
-    draft.phones=draft.phones.filter(p=>clean(p.number)).map(p=>({number:clean(p.number),...(p.label?{label:p.label}:{}),...(p.type==='whatsapp'?{type:'whatsapp'}:{})}));
+    draft.phones=draft.phones.filter(p=>clean(p.number)).map(p=>({number:formatPhone(p.number),...(p.label?{label:p.label}:{}),...(p.type==='whatsapp'?{type:'whatsapp'}:{})}));
     const button=$('save-changes');button.disabled=true;saving=true;
     $('remove-photo').disabled=true;
     $('contact-photo').disabled=true;
